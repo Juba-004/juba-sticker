@@ -3,180 +3,177 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#080b12">
-<title>استيكر صوتي من فيديو</title>
-<meta name="description" content="حوّل أي فيديو لاستيكر واتساب متحرك 512×512 مع الصوت، كله جوه متصفحك.">
-<meta property="og:title" content="استيكر صوتي من فيديو">
-<meta property="og:description" content="حوّل أي فيديو لاستيكر واتساب متحرك مع الصوت، من غير رفع ولا تسجيل.">
+<meta name="theme-color" content="#f5f3ee">
+<title>استيكر واتساب من فيديو</title>
+<meta name="description" content="حوّل مقطع من أي فيديو لاستيكر واتساب متحرك 512×512، جوه متصفحك من غير رفع ولا تسجيل.">
+<meta property="og:title" content="استيكر واتساب من فيديو">
+<meta property="og:description" content="اختار مقطع، ونزّل استيكر متحرك جاهز. كله على جهازك.">
 <style>
   :root{
-    --bg:#080b12;
-    --panel:#111827;
-    --panel2:#0d1420;
-    --line:rgba(255,255,255,.07);
-    --line2:rgba(255,255,255,.13);
-    --text:#f2f6fc;
-    --dim:#8a9bb4;
-    --mint:#2ee27a;
-    --mint2:#0fb96a;
-    --danger:#ff7a7a;
+    --paper:#f5f3ee;
+    --card:#ffffff;
+    --ink:#14161a;
+    --ink-2:#5b6270;
+    --ink-3:#8b93a1;
+    --line:#e4e0d6;
+    --line-2:#d3cec1;
+    --lime:#d9f26b;
+    --lime-2:#c2e84a;
+    --danger:#c0392b;
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{margin:0;padding:0}
   body{
-    background:var(--bg);
-    color:var(--text);
+    background:var(--paper);
+    color:var(--ink);
     font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,"Noto Kufi Arabic",sans-serif;
-    line-height:1.6;
+    line-height:1.65;
     min-height:100vh;
-    padding:26px 16px 44px;
+    padding:28px 16px 40px;
     -webkit-text-size-adjust:100%;
   }
-  body::before{
-    content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
-    background:
-      radial-gradient(620px 320px at 82% -6%, rgba(46,226,122,.16), transparent 70%),
-      radial-gradient(560px 300px at 8% 4%, rgba(15,185,106,.12), transparent 70%);
-  }
-  .wrap{max-width:600px;margin:0 auto;position:relative;z-index:1}
+  .wrap{max-width:560px;margin:0 auto}
 
-  .hero{margin-bottom:22px}
-  .kicker{
-    display:inline-block;font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;
-    color:var(--mint);font-weight:700;margin-bottom:10px;opacity:.9
+  .eyebrow{
+    display:inline-flex;align-items:center;gap:7px;
+    font-size:11.5px;font-weight:700;letter-spacing:.08em;
+    color:var(--ink-2);text-transform:uppercase;margin-bottom:14px
   }
-  h1{font-size:clamp(27px,7vw,34px);line-height:1.25;margin:0 0 10px;font-weight:800;letter-spacing:-.01em}
-  h1 em{font-style:normal;color:var(--mint)}
-  .lede{margin:0;color:var(--dim);font-size:14.5px;max-width:44ch}
+  .eyebrow i{width:6px;height:6px;border-radius:50%;background:var(--lime-2);display:block}
+  h1{
+    font-size:clamp(30px,8.4vw,40px);line-height:1.18;margin:0 0 12px;
+    font-weight:800;letter-spacing:-.02em
+  }
+  h1 mark{
+    background:linear-gradient(180deg,transparent 58%,var(--lime) 58%);
+    color:inherit;padding:0 2px
+  }
+  .lede{margin:0;color:var(--ink-2);font-size:15px;max-width:40ch}
 
-  .panel{
-    background:linear-gradient(180deg,rgba(23,32,47,.92),rgba(12,18,28,.92));
-    border:1px solid var(--line);
-    border-radius:22px;
-    padding:16px;
-    margin-top:20px;
-    box-shadow:0 30px 60px -40px #000;
-    backdrop-filter:blur(8px);
+  .card{
+    background:var(--card);border:1px solid var(--line);border-radius:24px;
+    padding:18px;margin-top:24px;box-shadow:0 18px 40px -30px rgba(20,22,26,.45)
   }
   .drop{
-    display:flex;flex-direction:column;align-items:center;gap:6px;
-    border:1px solid var(--line2);border-radius:16px;
-    padding:30px 18px;text-align:center;cursor:pointer;
-    background:rgba(255,255,255,.018);transition:border-color .18s,background .18s,transform .18s
+    display:flex;flex-direction:column;align-items:center;gap:7px;
+    border:2px dashed var(--line-2);border-radius:18px;padding:30px 18px;
+    text-align:center;cursor:pointer;transition:.16s;background:#fbfaf7
   }
-  .drop:hover,.drop.over{border-color:rgba(46,226,122,.55);background:rgba(46,226,122,.06)}
-  .drop.over{transform:scale(.995)}
-  .drop .ring{
-    width:52px;height:52px;border-radius:50%;display:grid;place-items:center;
-    background:rgba(46,226,122,.12);border:1px solid rgba(46,226,122,.3);font-size:22px;margin-bottom:4px
+  .drop:hover,.drop.over{border-color:var(--ink);background:#f7f8ee}
+  .drop .ic{
+    width:46px;height:46px;border-radius:14px;background:var(--lime);
+    display:grid;place-items:center;font-size:20px;margin-bottom:2px
   }
   .drop .t{font-weight:700;font-size:15.5px}
-  .drop .s{color:var(--dim);font-size:12.5px;letter-spacing:.01em}
+  .drop .s{color:var(--ink-3);font-size:12.5px}
   input[type=file]{display:none}
 
-  .picked{
+  .file{
     display:none;align-items:center;justify-content:space-between;gap:10px;
-    border:1px solid var(--line2);background:rgba(255,255,255,.03);
-    border-radius:14px;padding:11px 13px;margin-top:12px;font-size:13.5px
+    border:1px solid var(--line);border-radius:14px;background:#fbfaf7;
+    padding:11px 13px;margin-top:12px;font-size:13.5px
   }
-  .picked .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;direction:ltr;text-align:right;color:#dbe6f5}
-  .ghost{
-    background:none;border:1px solid var(--line2);border-radius:9px;color:var(--dim);
-    font:inherit;font-size:12px;padding:4px 10px;cursor:pointer;white-space:nowrap
+  .file .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;direction:ltr;text-align:right;font-weight:600}
+  .mini{
+    background:none;border:1px solid var(--line-2);border-radius:999px;
+    color:var(--ink-2);font:inherit;font-size:12px;padding:5px 12px;cursor:pointer
   }
-  .ghost:hover{color:var(--text);border-color:var(--line2)}
+  .mini:hover{border-color:var(--ink);color:var(--ink)}
 
-  .row{display:flex;gap:16px;flex-wrap:wrap;margin-top:16px}
-  .field{flex:1 1 190px;min-width:150px}
-  .field .lab{display:flex;justify-content:space-between;font-size:12.5px;color:var(--dim);margin-bottom:7px}
-  .field .lab b{color:var(--text);font-variant-numeric:tabular-nums;font-weight:600}
+  .row{display:flex;gap:18px;flex-wrap:wrap;margin-top:18px}
+  .field{flex:1 1 180px;min-width:140px}
+  .field .lab{display:flex;justify-content:space-between;align-items:baseline;font-size:12.5px;color:var(--ink-2);margin-bottom:8px}
+  .field .lab b{color:var(--ink);font-weight:700;font-variant-numeric:tabular-nums}
   input[type=range]{
-    -webkit-appearance:none;appearance:none;width:100%;height:4px;border-radius:99px;
-    background:rgba(255,255,255,.14);outline:none;margin:9px 0
+    -webkit-appearance:none;appearance:none;width:100%;height:5px;border-radius:99px;
+    background:var(--line);outline:none;margin:8px 0
   }
   input[type=range]::-webkit-slider-thumb{
-    -webkit-appearance:none;width:18px;height:18px;border-radius:50%;
-    background:var(--mint);border:3px solid #0b1220;box-shadow:0 0 0 1px rgba(46,226,122,.5);cursor:pointer
+    -webkit-appearance:none;width:20px;height:20px;border-radius:50%;
+    background:var(--ink);border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.28);cursor:pointer
   }
   input[type=range]::-moz-range-thumb{
-    width:16px;height:16px;border-radius:50%;background:var(--mint);border:3px solid #0b1220;cursor:pointer
+    width:16px;height:16px;border-radius:50%;background:var(--ink);border:3px solid #fff;cursor:pointer
   }
-  #audioFile{width:100%;font-size:12.5px;color:var(--dim);margin-top:2px}
 
   .cta{
-    width:100%;margin-top:20px;border:0;border-radius:15px;padding:16px;
-    font:inherit;font-weight:800;font-size:16px;color:#04230f;cursor:pointer;
-    background:linear-gradient(180deg,#43ef8b,var(--mint2));
-    box-shadow:0 16px 30px -18px rgba(46,226,122,.85);
-    transition:transform .15s,opacity .15s
+    width:100%;margin-top:20px;border:0;border-radius:999px;padding:16px 20px;
+    font:inherit;font-weight:800;font-size:16px;cursor:pointer;
+    background:var(--ink);color:#fff;transition:transform .14s,opacity .14s
   }
   .cta:hover:not(:disabled){transform:translateY(-1px)}
-  .cta:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
-  .cta.soft{background:transparent;color:var(--text);border:1px solid var(--line2);box-shadow:none;font-weight:600;font-size:14px;padding:13px;margin-top:10px}
+  .cta:disabled{opacity:.35;cursor:not-allowed}
+  .cta.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line-2);font-size:14px;font-weight:700;margin-top:10px;padding:13px}
 
-  .status{margin-top:14px;font-size:13px;color:var(--dim);min-height:19px}
-  .status.err{color:var(--danger)}
-  .bar{height:5px;border-radius:99px;background:rgba(255,255,255,.07);overflow:hidden;margin-top:12px;display:none}
+  .status{margin-top:14px;font-size:13px;color:var(--ink-2);min-height:19px}
+  .status.err{color:var(--danger);font-weight:600}
+  .bar{height:6px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:12px;display:none}
   .bar.on{display:block}
-  .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--mint2),var(--mint));transition:width .35s}
+  .bar i{display:block;height:100%;width:0;background:var(--ink);transition:width .25s}
 
-  .result{display:none;margin-top:6px}
-  .result.on{display:block;animation:rise .35s ease both}
-  @keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-  .prev{display:flex;gap:16px;align-items:center;flex-wrap:wrap;padding-top:6px}
+  .result{display:none;margin-top:4px}
+  .result.on{display:block}
+  .prev{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
   .prev .frame{
-    width:152px;height:152px;border-radius:16px;flex:0 0 auto;overflow:hidden;
-    background-color:#0a0f18;
-    background-image:linear-gradient(45deg,#131c2a 25%,transparent 25%),linear-gradient(-45deg,#131c2a 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#131c2a 75%),linear-gradient(-45deg,transparent 75%,#131c2a 75%);
+    width:148px;height:148px;border-radius:18px;flex:0 0 auto;overflow:hidden;
+    border:1px solid var(--line);
+    background-color:#f1efe9;
+    background-image:linear-gradient(45deg,#e7e3d9 25%,transparent 25%),linear-gradient(-45deg,#e7e3d9 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#e7e3d9 75%),linear-gradient(-45deg,transparent 75%,#e7e3d9 75%);
     background-size:14px 14px;background-position:0 0,0 7px,7px -7px,-7px 0;
     display:grid;place-items:center
   }
   .prev img{max-width:100%;max-height:100%;display:block}
-  .prev .info{flex:1 1 170px;min-width:150px}
-  .prev .info .ok{color:var(--mint);font-weight:700;font-size:14.5px;margin:0 0 4px}
-  .prev .info p{margin:0;color:var(--dim);font-size:12.5px;font-variant-numeric:tabular-nums}
+  .prev .info{flex:1 1 170px;min-width:140px}
+  .prev .info .ok{font-weight:800;font-size:15px;margin:0 0 3px}
+  .prev .info .meta{margin:0;color:var(--ink-2);font-size:12.5px;font-variant-numeric:tabular-nums}
+
   .dl{
-    display:flex;align-items:center;justify-content:center;gap:8px;margin-top:14px;padding:14px;
-    border-radius:14px;text-decoration:none;font-weight:800;font-size:15px;
-    background:linear-gradient(180deg,#43ef8b,var(--mint2));color:#04230f
+    display:flex;align-items:center;justify-content:center;gap:8px;
+    margin-top:16px;padding:15px;border-radius:999px;text-decoration:none;
+    background:var(--ink);color:#fff;font-weight:800;font-size:15px
   }
-  .dl.alt{background:rgba(255,255,255,.05);color:var(--text);border:1px solid var(--line2);font-weight:600;font-size:13.5px;padding:12px}
-  audio{width:100%;margin-top:12px;height:38px}
+  .dl.soft{background:#fbfaf7;color:var(--ink);border:1.5px solid var(--line-2);font-weight:700;font-size:13.5px;padding:12px}
 
-  .how{margin-top:20px;padding-top:16px;border-top:1px solid var(--line)}
-  .how h2{font-size:13px;margin:0 0 10px;color:var(--dim);font-weight:600;letter-spacing:.02em}
-  .how ol{margin:0;padding-inline-start:18px;color:var(--dim);font-size:13px}
-  .how li{margin-bottom:7px}
-  .how b{color:var(--text);font-weight:600}
-  .fine{margin-top:14px;font-size:11.5px;color:#66788f;line-height:1.7}
+  .how{margin-top:22px;padding-top:18px;border-top:1px solid var(--line)}
+  .how h2{font-size:13px;margin:0 0 12px;color:var(--ink-2);font-weight:700}
+  .how ol{margin:0;padding:0;list-style:none;counter-reset:s}
+  .how li{
+    counter-increment:s;position:relative;padding-inline-start:34px;
+    font-size:13.5px;color:var(--ink-2);margin-bottom:11px
+  }
+  .how li::before{
+    content:counter(s);position:absolute;inset-inline-start:0;top:1px;
+    width:22px;height:22px;border-radius:50%;background:var(--lime);
+    color:var(--ink);font-size:12px;font-weight:800;display:grid;place-items:center
+  }
+  .how b{color:var(--ink);font-weight:700}
+  .fine{margin:14px 0 0;font-size:11.5px;color:var(--ink-3);line-height:1.7}
 
-  footer{margin-top:30px;text-align:center;font-size:12.5px;color:var(--dim)}
-  footer b{color:var(--text);font-weight:700;letter-spacing:.02em}
+  footer{margin-top:28px;text-align:center;font-size:12px;color:var(--ink-3)}
+  footer b{color:var(--ink);font-weight:700}
 </style>
 </head>
 <body>
 <div class="wrap">
 
-  <header class="hero">
-    <span class="kicker">واتساب · ملصقات</span>
-    <h1>من فيديو إلى <em>استيكر</em> في ثانية</h1>
-    <p class="lede">اختار مقطع، وخد استيكر متحرك 512×512 مع الصوت. كل التحويل على جهازك، مفيش رفع ولا حساب.</p>
-  </header>
+  <div class="eyebrow"><i></i> استيكر واتساب</div>
+  <h1>من فيديو إلى <mark>استيكر</mark> متحرك</h1>
+  <p class="lede">اختار مقطع، وظبّط بدايته ومدته، ونزّل الاستيكر جاهز. كله جوه متصفحك، مفيش رفع ولا تسجيل.</p>
 
-  <div class="panel">
+  <div class="card">
     <label class="drop" id="drop" for="file">
-      <span class="ring">🎬</span>
-      <span class="t">اختار فيديو أو صورة</span>
-      <span class="s">MP4 · MOV · WebM · GIF · JPG · PNG — لحد 20 ميجا</span>
+      <span class="ic">🎬</span>
+      <span class="t">اختار فيديو</span>
+      <span class="s">MP4 · MOV · WebM — لحد 40 ميجا</span>
     </label>
-    <input type="file" id="file" accept="video/*,image/*">
+    <input type="file" id="file" accept="video/*">
 
-    <div class="picked" id="picked">
-      <span class="nm" id="pickedName"></span>
-      <button class="ghost" id="clear" type="button">تغيير</button>
+    <div class="file" id="fileBox">
+      <span class="nm" id="fileName"></span>
+      <button class="mini" id="change" type="button">تغيير</button>
     </div>
 
-    <div class="row" id="trimRow" style="display:none">
+    <div class="row" id="trim" style="display:none">
       <div class="field">
         <div class="lab"><span>البداية</span><b id="startVal">0.0 ث</b></div>
         <input type="range" id="start" min="0" max="10" step="0.1" value="0">
@@ -187,40 +184,29 @@
       </div>
     </div>
 
-    <div class="row" id="audioRow" style="display:none">
-      <div class="field" style="flex:1 1 100%">
-        <div class="lab"><span>صوت للاستيكر (اختياري)</span></div>
-        <input type="file" id="audioFile" accept="audio/*">
-      </div>
-    </div>
-
-    <button class="cta" id="go" type="button" disabled>حوّل لاستيكر</button>
+    <button class="cta" id="go" type="button" disabled>اعمل الاستيكر</button>
     <div class="bar" id="bar"><i id="barFill"></i></div>
-    <div class="status" id="status">المحوّل بيحمّل أول مرة بس (24 ميجا)، بعد كده التحويل سريع.</div>
+    <div class="status" id="status">التحويل بيحصل على جهازك، مفيش أي حاجة بتترفع.</div>
 
     <div class="result" id="result">
       <div class="prev">
         <div class="frame"><img id="prevImg" alt="معاينة الاستيكر"></div>
         <div class="info">
-          <p class="ok">جاهز ✅</p>
-          <p id="meta"></p>
+          <p class="ok">الاستيكر جاهز</p>
+          <p class="meta" id="meta"></p>
         </div>
       </div>
-      <a class="dl" id="dlSticker" download="sticker.webp">نزّل الاستيكر</a>
-      <div id="audioOut" style="display:none">
-        <audio id="audioPlayer" controls></audio>
-        <a class="dl alt" id="dlAudio" download="sound.ogg">نزّل الصوت</a>
-      </div>
-      <button class="cta soft" id="again" type="button">مقطع تاني</button>
+      <a class="dl" id="dl" download="sticker.webp">نزّل الاستيكر</a>
+      <button class="cta ghost" id="again" type="button">مقطع تاني</button>
 
       <div class="how">
         <h2>إزاي تحطه في واتساب</h2>
         <ol>
-          <li><b>كمبيوتر:</b> اسحب ملف الاستيكر جوه محادثة واتساب ويب، بيتبعت كاستيكر متحرك.</li>
-          <li><b>موبايل:</b> نزّله، وضيفه من تطبيق استيكرات زي Sticker Maker.</li>
-          <li>الصوت ملف لوحده، ابعته رسالة صوتية مع الاستيكر.</li>
+          <li><b>كمبيوتر:</b> افتح واتساب ويب واسحب الملف جوه المحادثة، بيتبعت كاستيكر متحرك.</li>
+          <li><b>أندرويد:</b> نزّل الملف، وضيفه من تطبيق استيكرات زي Sticker Maker.</li>
+          <li>الاستيكر المتحرك لازم يكون 512×512 وأقل من 500 كيلو — الصفحة بتظبط ده لوحدها.</li>
         </ol>
-        <p class="fine">الاستيكر اللي الصوت بيشتغل جواه في واتساب مش حاجة رسمية، وبيعتمد على بوت واتساب الأصلي في الريبو.</p>
+        <p class="fine">الصوت مش داخل في ملف الاستيكر هنا؛ الملصقات الصوتية محتاجة بوت واتساب اللي في الريبو.</p>
       </div>
     </div>
   </div>
@@ -232,257 +218,105 @@
 (function () {
   'use strict';
 
-  var CDN_11 = [
-    {
-      lib: 'https://unpkg.com/@ffmpeg/ffmpeg@0.11.6/dist/ffmpeg.min.js',
-      core: 'https://unpkg.com/@ffmpeg/core-st@0.11.0/dist/ffmpeg-core.js'
-    },
-    {
-      lib: 'https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.11.6/dist/ffmpeg.min.js',
-      core: 'https://cdn.jsdelivr.net/npm/@ffmpeg/core-st@0.11.0/dist/ffmpeg-core.js'
-    }
-  ];
-  var CDN_12 = [
-    {
-      mod: 'https://esm.sh/@ffmpeg/ffmpeg@0.12.10',
-      core: 'https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.6/dist/esm/ffmpeg-core.js',
-      wasm: 'https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.6/dist/esm/ffmpeg-core.wasm',
-      worker: 'https://esm.sh/@ffmpeg/ffmpeg@0.12.10/es2022/worker.js'
-    },
-    {
-      mod: 'https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.10/+esm',
-      core: 'https://unpkg.com/@ffmpeg/core@0.12.6/dist/esm/ffmpeg-core.js',
-      wasm: 'https://unpkg.com/@ffmpeg/core@0.12.6/dist/esm/ffmpeg-core.wasm',
-      worker: 'https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.10/dist/esm/worker.js'
-    }
-  ];
-
-  var MAX_INPUT = 20 * 1024 * 1024;
-  var TARGET = 500 * 1024;
-  var MAX_OUT = 900 * 1024;
+  var MAX_INPUT = 40 * 1024 * 1024;
+  var TARGET = 480 * 1024;
+  var HARD_MAX = 900 * 1024;
+  var SIZE = 512;
   var LADDER = [
-    { fps: 12, q: 55 },
-    { fps: 10, q: 42 },
-    { fps: 8, q: 30 },
-    { fps: 6, q: 20 }
+    { fps: 12, q: 0.82 },
+    { fps: 10, q: 0.70 },
+    { fps: 8, q: 0.58 },
+    { fps: 6, q: 0.45 }
   ];
 
-  var el = function (id) { return document.getElementById(id); };
-  var fileEl = el('file'), drop = el('drop'), picked = el('picked'), pickedName = el('pickedName'),
-      clearBtn = el('clear'), trimRow = el('trimRow'), audioRow = el('audioRow'),
-      startEl = el('start'), durEl = el('dur'), startVal = el('startVal'), durVal = el('durVal'),
-      goBtn = el('go'), bar = el('bar'), barFill = el('barFill'), statusEl = el('status'),
-      result = el('result'), prevImg = el('prevImg'), meta = el('meta'),
-      dlSticker = el('dlSticker'), audioOut = el('audioOut'), audioPlayer = el('audioPlayer'),
-      dlAudio = el('dlAudio'), again = el('again'), audioFile = el('audioFile');
+  var $ = function (id) { return document.getElementById(id); };
+  var fileEl = $('file'), drop = $('drop'), fileBox = $('fileBox'), fileName = $('fileName'),
+      changeBtn = $('change'), trim = $('trim'), startEl = $('start'), durEl = $('dur'),
+      startVal = $('startVal'), durVal = $('durVal'), goBtn = $('go'), bar = $('bar'),
+      barFill = $('barFill'), statusEl = $('status'), result = $('result'),
+      prevImg = $('prevImg'), meta = $('meta'), dl = $('dl'), again = $('again');
 
-  var state = { file: null, kind: null, duration: 0, urls: [], expectedFrames: 0 };
-  var engine = null, enginePromise = null;
+  var state = { file: null, duration: 0, videoUrl: null, outUrl: null, busy: false };
 
   function setStatus(msg, isErr) {
     statusEl.textContent = msg || '';
     statusEl.className = 'status' + (isErr ? ' err' : '');
   }
   function setProgress(p) {
-    if (p == null || isNaN(p)) return;
     bar.classList.add('on');
-    barFill.style.width = Math.max(3, Math.min(100, p * 100)).toFixed(1) + '%';
+    barFill.style.width = Math.max(2, Math.min(100, p * 100)).toFixed(1) + '%';
   }
   function hideProgress() { bar.classList.remove('on'); barFill.style.width = '0'; }
-
-  function loadScript(src) {
-    return new Promise(function (resolve, reject) {
-      var s = document.createElement('script');
-      s.src = src;
-      s.onload = resolve;
-      s.onerror = function () { reject(new Error('script ' + src)); };
-      document.head.appendChild(s);
-    });
-  }
-  function withTimeout(promise, ms, label) {
-    return new Promise(function (resolve, reject) {
-      var done = false;
-      var t = setTimeout(function () {
-        if (!done) { done = true; reject(new Error('timeout ' + label)); }
-      }, ms);
-      promise.then(function (v) {
-        if (!done) { done = true; clearTimeout(t); resolve(v); }
-      }, function (e) {
-        if (!done) { done = true; clearTimeout(t); reject(e); }
-      });
-    });
-  }
-  async function toBlobURL(url, type) {
-    var res = await fetch(url);
-    if (!res.ok) throw new Error('cdn ' + res.status);
-    var buf = await res.arrayBuffer();
-    return URL.createObjectURL(new Blob([buf], { type: type }));
-  }
-
-  function logWatcher(target) {
-    var seen = {};
-    return function (line) {
-      var fr = line.match(/frame=\s*(\d+)/);
-      if (fr && state.expectedFrames) setProgress(parseInt(fr[1], 10) / state.expectedFrames);
-      if (/Out of memory|memory access out of bounds|abort\(/i.test(line) && !seen.mem) {
-        seen.mem = true;
-        setStatus('المتصفح قفل من غير ذاكرة كفاية. جرّب مقطع أقصر.', true);
-      }
-    };
-  }
-
-  // Strategy 1: classic 0.11 wrapper + single-thread core (no SharedArrayBuffer needed).
-  async function tryEngine11(cfg) {
-    if (!window.FFmpeg) await loadScript(cfg.lib);
-    if (!window.FFmpeg || !window.FFmpeg.createFFmpeg) throw new Error('lib missing');
-    var f = window.FFmpeg.createFFmpeg({
-      log: false,
-      corePath: cfg.core,
-      workerPath: cfg.core,
-      wasmPath: cfg.core.replace('ffmpeg-core.js', 'ffmpeg-core.wasm')
-    });
-    var watch = logWatcher();
-    f.setLogger(function (m) { watch((m && m.message) || ''); });
-    f.setProgress(function (p) { if (p && p.ratio) setProgress(p.ratio * 0.9); });
-    await withTimeout(f.load(), 45000, 'core11');
-    return {
-      writeFile: function (n, d) { return Promise.resolve(f.FS('writeFile', n, d)); },
-      readFile: function (n) { return Promise.resolve(f.FS('readFile', n)); },
-      deleteFile: function (n) { return Promise.resolve(f.FS('unlink', n)); },
-      exec: function (args) { return f.run.apply(f, args); }
-    };
-  }
-
-  // Strategy 2: 0.12 module build with the worker passed as a blob URL.
-  async function tryEngine12(cfg) {
-    var mod = await import(cfg.mod);
-    var FF = mod.FFmpeg || (mod.default && mod.default.FFmpeg);
-    if (!FF) throw new Error('no FFmpeg export');
-    var f = new FF();
-    var watch = logWatcher();
-    f.on('log', function (e) { watch((e && e.message) || ''); });
-    f.on('progress', function (e) { if (e && e.progress) setProgress(e.progress * 0.9); });
-    var opts = {
-      coreURL: await toBlobURL(cfg.core, 'text/javascript'),
-      wasmURL: await toBlobURL(cfg.wasm, 'application/wasm')
-    };
-    if (!cfg.noWorker && cfg.worker) opts.classWorkerURL = await toBlobURL(cfg.worker, 'text/javascript');
-    await withTimeout(f.load(opts), 150000, 'core12');
-    return f;
-  }
-
-  function ensureEngine() {
-    if (enginePromise) return enginePromise;
-    enginePromise = (async function () {
-      var errors = [];
-      for (var j = 0; j < CDN_12.length; j++) {
-        try { engine = await tryEngine12(CDN_12[j]); return engine; }
-        catch (e) { errors.push('12:' + (e && e.message)); }
-      }
-      for (var i = 0; i < CDN_11.length; i++) {
-        try { engine = await tryEngine11(CDN_11[i]); return engine; }
-        catch (e) { errors.push('11:' + (e && e.message)); }
-      }
-      enginePromise = null;
-      throw new Error('المحوّل ما اتحملش على الجهاز ده. جرّب متصفح تاني أو نت أقوى.');
-    })();
-    return enginePromise;
-  }
-
-  function resetOutput() {
-    result.classList.remove('on');
-    state.urls.forEach(function (u) { try { URL.revokeObjectURL(u); } catch (e) {} });
-    state.urls = [];
-    hideProgress();
-  }
-  function humanSize(n) {
-    return n < 1024 * 1024 ? Math.round(n / 1024) + ' كيلو' : (n / 1024 / 1024).toFixed(1) + ' ميجا';
-  }
-
-  function pickFile(f) {
-    if (!f) return;
-    resetOutput();
-    if (f.size > MAX_INPUT) {
-      setStatus('الملف أكبر من 20 ميجا. قصّه الأول وجرّب تاني.', true);
-      return;
-    }
-    state.file = f;
-    state.kind = f.type.indexOf('image/') === 0 ? 'image' : 'video';
-    pickedName.textContent = f.name;
-    picked.style.display = 'flex';
-    goBtn.disabled = false;
-
-    if (state.kind === 'video') {
-      trimRow.style.display = 'flex';
-      audioRow.style.display = 'none';
-      var v = document.createElement('video');
-      var url = URL.createObjectURL(f);
-      state.urls.push(url);
-      v.preload = 'metadata';
-      v.onloadedmetadata = function () {
-        var d = isFinite(v.duration) && v.duration > 0 ? v.duration : 0;
-        state.duration = d;
-        startEl.max = String(Math.max(0, Math.round(Math.max(0, d - 1) * 10) / 10));
-        startEl.value = '0';
-        durEl.max = String(Math.max(1, Math.min(10, Math.round(d * 10) / 10)));
-        durEl.value = String(Math.min(3, Math.max(1, Math.min(10, d || 3))));
-        syncLabels();
-        setStatus(d ? 'طول الفيديو ' + d.toFixed(1) + ' ثانية. ظبّط المقطع.' : 'ظبّط المقطع.');
-      };
-      v.onerror = function () {
-        setStatus('مش قادر أقرا طول الفيديو، بس التحويل شغال — ظبّط المدة بإيدك.');
-      };
-      v.src = url;
-    } else {
-      trimRow.style.display = 'none';
-      audioRow.style.display = 'flex';
-      setStatus('اختار صورة، وتقدر تضيف صوت معاها.');
-    }
-  }
+  function kb(n) { return Math.round(n / 1024) + ' كيلو'; }
 
   function syncLabels() {
     startVal.textContent = parseFloat(startEl.value).toFixed(1) + ' ث';
     durVal.textContent = parseFloat(durEl.value).toFixed(1) + ' ث';
   }
 
+  function clearOutput() {
+    result.classList.remove('on');
+    if (state.outUrl) { URL.revokeObjectURL(state.outUrl); state.outUrl = null; }
+    hideProgress();
+  }
+
+  function pick(f) {
+    if (!f) return;
+    clearOutput();
+    if (f.size > MAX_INPUT) { setStatus('الملف أكبر من 40 ميجا. جرّب فيديو أصغر.', true); return; }
+    if (state.videoUrl) URL.revokeObjectURL(state.videoUrl);
+    state.file = f;
+    state.videoUrl = URL.createObjectURL(f);
+    fileName.textContent = f.name;
+    fileBox.style.display = 'flex';
+    trim.style.display = 'flex';
+    goBtn.disabled = false;
+
+    var probe = document.createElement('video');
+    probe.preload = 'metadata';
+    probe.muted = true;
+    probe.onloadedmetadata = function () {
+      var d = isFinite(probe.duration) && probe.duration > 0 ? probe.duration : 0;
+      state.duration = d;
+      if (d) {
+        startEl.max = String(Math.max(0, Math.round((d - 1) * 10) / 10));
+        startEl.value = '0';
+        durEl.max = String(Math.max(1, Math.min(10, Math.round(d * 10) / 10)));
+        durEl.value = String(Math.min(3, Math.max(1, Math.min(10, d))));
+        syncLabels();
+        setStatus('طول الفيديو ' + d.toFixed(1) + ' ثانية. ظبّط المقطع اللي عايزه.');
+      } else {
+        setStatus('ظبّط المقطع اللي عايزه.');
+      }
+    };
+    probe.onerror = function () { setStatus('مش قادر أفتح الفيديو ده. جرّب MP4 من معرض التليفون.'); };
+    probe.src = state.videoUrl;
+  }
+
   drop.addEventListener('dragover', function (e) { e.preventDefault(); drop.classList.add('over'); });
   drop.addEventListener('dragleave', function () { drop.classList.remove('over'); });
   drop.addEventListener('drop', function (e) {
-    e.preventDefault();
-    drop.classList.remove('over');
-    if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) pickFile(e.dataTransfer.files[0]);
+    e.preventDefault(); drop.classList.remove('over');
+    if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) pick(e.dataTransfer.files[0]);
   });
-  fileEl.addEventListener('change', function () { pickFile(fileEl.files && fileEl.files[0]); });
-  clearBtn.addEventListener('click', function (e) {
+  fileEl.addEventListener('change', function () { pick(fileEl.files && fileEl.files[0]); });
+  changeBtn.addEventListener('click', function (e) {
     e.preventDefault();
     fileEl.value = '';
     state.file = null;
-    picked.style.display = 'none';
-    trimRow.style.display = 'none';
-    audioRow.style.display = 'none';
+    fileBox.style.display = 'none';
+    trim.style.display = 'none';
     goBtn.disabled = true;
-    resetOutput();
-    setStatus('اختار فيديو أو صورة.');
+    clearOutput();
+    setStatus('اختار فيديو.');
   });
   startEl.addEventListener('input', syncLabels);
   durEl.addEventListener('input', syncLabels);
 
-  function buildExif() {
-    var json = JSON.stringify({
-      'sticker-pack-id': 'com.juba.soundsticker.web',
-      'sticker-pack-name': 'JUBA',
-      'sticker-pack-publisher': 'JUBA',
-      emojis: ['🔊']
-    });
-    var jsonBytes = new TextEncoder().encode(json);
-    var header = new Uint8Array([73, 73, 42, 0, 8, 0, 0, 0, 1, 0, 65, 87, 7, 0, 0, 0, 0, 0, 22, 0, 0, 0]);
-    new DataView(header.buffer).setUint32(14, jsonBytes.length, true);
-    var out = new Uint8Array(header.length + jsonBytes.length);
-    out.set(header, 0);
-    out.set(jsonBytes, header.length);
-    return out;
-  }
-  function riffChunk(id, data) {
+  /* ---------- animated WebP assembly ---------- */
+
+  function u24(n) { return [n & 0xff, (n >> 8) & 0xff, (n >> 16) & 0xff]; }
+  function chunk(id, data) {
     var pad = data.length % 2;
     var out = new Uint8Array(8 + data.length + pad);
     for (var i = 0; i < 4; i++) out[i] = id.charCodeAt(i);
@@ -490,178 +324,213 @@
     out.set(data, 8);
     return out;
   }
-  // Adds WhatsApp sticker metadata (EXIF chunk) to a WebP without touching the image data.
-  function attachExif(buf) {
-    try {
-      if (buf.length < 20) return buf;
-      var dv = new DataView(buf.buffer, buf.byteOffset, buf.byteLength);
-      var tag = function (o) { return String.fromCharCode(buf[o], buf[o + 1], buf[o + 2], buf[o + 3]); };
-      if (tag(0) !== 'RIFF' || tag(8) !== 'WEBP') return buf;
-      var off = 12, chunks = [];
-      while (off + 8 <= buf.length) {
-        var id = tag(off);
-        var size = dv.getUint32(off + 4, true);
-        var total = 8 + size + (size % 2);
-        if (off + total > buf.length + 1) break;
-        chunks.push({ id: id, start: off, total: Math.min(total, buf.length - off) });
-        off += total;
+  function stickerExif() {
+    var json = JSON.stringify({
+      'sticker-pack-id': 'com.juba.sticker.web',
+      'sticker-pack-name': 'JUBA',
+      'sticker-pack-publisher': 'JUBA',
+      emojis: ['🎬']
+    });
+    var body = new TextEncoder().encode(json);
+    var head = new Uint8Array([73, 73, 42, 0, 8, 0, 0, 0, 1, 0, 65, 87, 7, 0, 0, 0, 0, 0, 22, 0, 0, 0]);
+    new DataView(head.buffer).setUint32(14, body.length, true);
+    var out = new Uint8Array(head.length + body.length);
+    out.set(head, 0); out.set(body, head.length);
+    return out;
+  }
+  // Pulls the VP8/VP8L image chunk out of a still WebP produced by the canvas.
+  function imageChunkOf(buf) {
+    if (buf.length < 20) return null;
+    var tag = function (o) { return String.fromCharCode(buf[o], buf[o + 1], buf[o + 2], buf[o + 3]); };
+    if (tag(0) !== 'RIFF' || tag(8) !== 'WEBP') return null;
+    var dv = new DataView(buf.buffer, buf.byteOffset, buf.byteLength);
+    var off = 12;
+    while (off + 8 <= buf.length) {
+      var id = tag(off);
+      var size = dv.getUint32(off + 4, true);
+      var total = 8 + size + (size % 2);
+      if (off + total > buf.length + 1) return null;
+      if (id === 'VP8 ' || id === 'VP8L') {
+        return { id: id, bytes: buf.subarray(off, Math.min(off + total, buf.length)), alpha: false };
       }
-      if (!chunks.length) return buf;
-      var exif = buildExif();
-      var parts = [], placed = false;
-      for (var i = 0; i < chunks.length; i++) {
-        var c = chunks[i];
-        if (c.id === 'EXIF') continue;
-        var raw = buf.subarray(c.start, c.start + c.total);
-        if (c.id === 'VP8X' && c.total >= 18) {
-          var copy = new Uint8Array(raw);
-          copy[8] = copy[8] | 0x08;
-          parts.push(copy);
-          placed = true;
-        } else {
-          parts.push(raw);
+      if (id === 'ALPH') {
+        // Lossy frame with alpha: keep ALPH + the following VP8 chunk together.
+        var nextOff = off + total;
+        if (nextOff + 8 <= buf.length && tag(nextOff) === 'VP8 ') {
+          var nextSize = dv.getUint32(nextOff + 4, true);
+          var nextTotal = 8 + nextSize + (nextSize % 2);
+          return { id: 'ALPH+VP8', bytes: buf.subarray(off, Math.min(nextOff + nextTotal, buf.length)), alpha: true };
         }
       }
-      if (!placed) return buf;
-      parts.push(riffChunk('EXIF', exif));
-      var bodyLen = 4;
-      for (var j = 0; j < parts.length; j++) bodyLen += parts[j].length;
-      var outBuf = new Uint8Array(8 + bodyLen);
-      outBuf.set([82, 73, 70, 70], 0);
-      new DataView(outBuf.buffer).setUint32(4, bodyLen, true);
-      outBuf.set([87, 69, 66, 80], 8);
-      var p = 12;
-      for (var k = 0; k < parts.length; k++) { outBuf.set(parts[k], p); p += parts[k].length; }
-      return outBuf;
-    } catch (e) {
-      return buf;
+      off += total;
     }
+    return null;
+  }
+  function buildWebp(frames, delayMs) {
+    var parts = [];
+    var vp8x = new Uint8Array(10);
+    vp8x[0] = 0x02 | 0x10; // animation + alpha
+    vp8x.set(u24(SIZE - 1), 4);
+    vp8x.set(u24(SIZE - 1), 7);
+    parts.push(chunk('VP8X', vp8x));
+
+    var anim = new Uint8Array(6);
+    anim.set([0xff, 0xff, 0xff, 0x00, 0x00, 0x00], 0); // transparent background, loop forever
+    parts.push(chunk('ANIM', anim));
+
+    for (var i = 0; i < frames.length; i++) {
+      var img = frames[i].img;
+      var head = new Uint8Array(16);
+      head.set(u24(0), 0); head.set(u24(0), 3);
+      head.set(u24(SIZE - 1), 6); head.set(u24(SIZE - 1), 9);
+      head.set(u24(delayMs), 12);
+      head[15] = 0x02; // dispose to background, no blend
+      var payload = new Uint8Array(16 + img.length);
+      payload.set(head, 0); payload.set(img, 16);
+      parts.push(chunk('ANMF', payload));
+    }
+    parts.push(chunk('EXIF', stickerExif()));
+
+    var body = 4;
+    for (var j = 0; j < parts.length; j++) body += parts[j].length;
+    var out = new Uint8Array(8 + body);
+    out.set([82, 73, 70, 70], 0);
+    new DataView(out.buffer).setUint32(4, body, true);
+    out.set([87, 69, 66, 80], 8);
+    var p = 12;
+    for (var k = 0; k < parts.length; k++) { out.set(parts[k], p); p += parts[k].length; }
+    return out;
   }
 
-  function vfChain(fps) {
-    return 'fps=' + fps +
-      ',scale=512:512:force_original_aspect_ratio=decrease' +
-      ',pad=512:512:(ow-iw)/2:(oh-ih)/2:color=0x00000000' +
-      ',setsar=1,format=yuva420p';
+  /* ---------- capture ---------- */
+
+  function seek(video, t) {
+    return new Promise(function (resolve) {
+      var done = false;
+      var finish = function () {
+        if (done) return;
+        done = true;
+        video.removeEventListener('seeked', finish);
+        resolve();
+      };
+      video.addEventListener('seeked', finish);
+      try { video.currentTime = t; } catch (e) { finish(); }
+      setTimeout(finish, 4000);
+    });
   }
-  function extOf(name, fallback) {
-    var m = /\.([a-z0-9]{2,5})$/i.exec(name || '');
-    return m ? m[1].toLowerCase() : fallback;
+
+  function canvasToWebp(canvas, quality) {
+    return new Promise(function (resolve) {
+      if (!canvas.toBlob) return resolve(null);
+      canvas.toBlob(function (blob) { resolve(blob); }, 'image/webp', quality);
+    });
+  }
+
+  async function captureFrames(video, startAt, seconds, fps, quality) {
+    var canvas = document.createElement('canvas');
+    canvas.width = SIZE; canvas.height = SIZE;
+    var ctx = canvas.getContext('2d');
+    var vw = video.videoWidth || SIZE, vh = video.videoHeight || SIZE;
+    var scale = Math.min(SIZE / vw, SIZE / vh);
+    var dw = Math.round(vw * scale), dh = Math.round(vh * scale);
+    var dx = Math.round((SIZE - dw) / 2), dy = Math.round((SIZE - dh) / 2);
+
+    var total = Math.max(2, Math.round(seconds * fps));
+    var frames = [];
+    for (var i = 0; i < total; i++) {
+      await seek(video, Math.min(startAt + i / fps, Math.max(0, (video.duration || seconds) - 0.02)));
+      ctx.clearRect(0, 0, SIZE, SIZE);
+      ctx.drawImage(video, dx, dy, dw, dh);
+      var blob = await canvasToWebp(canvas, quality);
+      if (!blob) throw new Error('nosupport');
+      if (blob.type !== 'image/webp') throw new Error('nosupport');
+      var bytes = new Uint8Array(await blob.arrayBuffer());
+      var img = imageChunkOf(bytes);
+      if (!img) throw new Error('badframe');
+      frames.push({ img: img.bytes });
+      setProgress(0.1 + 0.8 * ((i + 1) / total));
+    }
+    return frames;
   }
 
   async function convert() {
-    if (!state.file) return;
+    if (!state.file || state.busy) return;
+    state.busy = true;
     goBtn.disabled = true;
-    result.classList.remove('on');
-    hideProgress();
-    var eng = null;
+    clearOutput();
+    var video = null;
     try {
-      setStatus('بحمّل المحوّل... أول مرة بس (24 ميجا).');
-      setProgress(0.02);
-      eng = await ensureEngine();
+      setStatus('بفتح الفيديو...');
+      setProgress(0.04);
+
+      video = document.createElement('video');
+      video.src = state.videoUrl;
+      video.muted = true;
+      video.playsInline = true;
+      video.preload = 'auto';
+      await new Promise(function (res, rej) {
+        video.onloadeddata = function () { res(); };
+        video.onerror = function () { rej(new Error('open')); };
+        setTimeout(function () { res(); }, 8000);
+      });
+      if (!video.videoWidth) throw new Error('open');
 
       var start = parseFloat(startEl.value) || 0;
       var dur = parseFloat(durEl.value) || 3;
       if (state.duration && start + dur > state.duration) dur = Math.max(1, state.duration - start);
 
-      var ext = extOf(state.file.name, state.kind === 'image' ? 'jpg' : 'mp4');
-      var inName = 'in.' + ext;
-      setStatus('بقرا الملف...');
-      await eng.writeFile(inName, new Uint8Array(await state.file.arrayBuffer()));
-
-      var best = null, bestPreset = null;
+      var best = null, bestPreset = null, lastErr = null;
       for (var i = 0; i < LADDER.length; i++) {
         var p = LADDER[i];
-        setStatus('بحوّل... (' + p.fps + ' إطار/ث)');
-        state.expectedFrames = Math.round(dur * p.fps);
-        setProgress(0.05);
-        var args;
-        if (state.kind === 'image') {
-          args = ['-y', '-loop', '1', '-t', '2', '-i', inName, '-vf', vfChain(p.fps),
-            '-vcodec', 'libwebp', '-lossless', '0', '-compression_level', '6',
-            '-q:v', String(p.q), '-loop', '0', '-an', '-vsync', '0', 'out.webp'];
-        } else {
-          args = ['-y', '-ss', String(start), '-t', String(dur), '-i', inName, '-vf', vfChain(p.fps),
-            '-vcodec', 'libwebp', '-lossless', '0', '-compression_level', '6',
-            '-q:v', String(p.q), '-loop', '0', '-an', '-vsync', '0', 'out.webp'];
+        setStatus('بجمّع الفريمات... (' + p.fps + ' إطار/ث)');
+        setProgress(0.08);
+        try {
+          var frames = await captureFrames(video, start, dur, p.fps, p.q);
+          var delay = Math.round(1000 / p.fps);
+          var webp = buildWebp(frames, delay);
+          if (!best || webp.length < best.length) { best = webp; bestPreset = p; }
+          if (webp.length <= TARGET) break;
+        } catch (e) {
+          lastErr = e;
+          if (e && e.message === 'nosupport') break;
         }
-        await eng.exec(args);
-        var raw = await eng.readFile('out.webp');
-        try { await eng.deleteFile('out.webp'); } catch (e) {}
-        if (!raw || !raw.length) throw new Error('التحويل فشل. جرّب فيديو تاني (MP4).');
-        var tagged = attachExif(raw);
-        if (!best || tagged.length < best.length) { best = tagged; bestPreset = p; }
-        if (tagged.length <= TARGET) break;
+      }
+      if (!best) {
+        if (lastErr && lastErr.message === 'nosupport') {
+          throw new Error('المتصفح ده مش بيدعم إنشاء صور WebP. جرّب Chrome على أندرويد أو كمبيوتر.');
+        }
+        throw new Error('مقدرتش أقرا الفيديو. جرّب MP4.');
+      }
+      if (best.length > HARD_MAX) {
+        throw new Error('الاستيكر طلع ' + kb(best.length) + ' أكبر من حد واتساب (900 كيلو). قلّل المدة.');
       }
 
-      if (!best) throw new Error('مفيش ملف ناتج. جرّب تاني.');
-      if (best.length > MAX_OUT) {
-        throw new Error('الاستيكر طلع ' + humanSize(best.length) + '، أكبر من حد واتساب (900 كيلو). قصّر المدة.');
-      }
-      setProgress(0.88);
-
-      var audioBuf = null;
-      if (state.kind === 'video') {
-        try {
-          setStatus('بستخرج الصوت...');
-          await eng.exec(['-y', '-ss', String(start), '-t', String(dur), '-i', inName,
-            '-vn', '-c:a', 'libopus', '-b:a', '64k', '-ac', '1', '-f', 'ogg', 'sound.ogg']);
-          var a = await eng.readFile('sound.ogg');
-          try { await eng.deleteFile('sound.ogg'); } catch (e) {}
-          if (a && a.length) audioBuf = a;
-        } catch (e) { audioBuf = null; }
-      } else if (audioFile.files && audioFile.files[0]) {
-        try {
-          setStatus('بستخرج الصوت...');
-          var af = audioFile.files[0];
-          var aExt = extOf(af.name, 'mp3');
-          await eng.writeFile('aud.' + aExt, new Uint8Array(await af.arrayBuffer()));
-          await eng.exec(['-y', '-t', '10', '-i', 'aud.' + aExt,
-            '-vn', '-c:a', 'libopus', '-b:a', '64k', '-ac', '1', '-f', 'ogg', 'sound.ogg']);
-          var a2 = await eng.readFile('sound.ogg');
-          try { await eng.deleteFile('sound.ogg'); } catch (e) {}
-          try { await eng.deleteFile('aud.' + aExt); } catch (e) {}
-          if (a2 && a2.length) audioBuf = a2;
-        } catch (e) { audioBuf = null; }
-      }
-      try { await eng.deleteFile(inName); } catch (e) {}
-
-      var stickerUrl = URL.createObjectURL(new Blob([best], { type: 'image/webp' }));
-      state.urls.push(stickerUrl);
-      prevImg.src = stickerUrl;
-      dlSticker.href = stickerUrl;
-      dlSticker.download = 'sticker.webp';
-      meta.textContent = humanSize(best.length) + ' · 512×512 · ' + bestPreset.fps + ' إطار/ث' + (audioBuf ? ' · مع صوت' : '');
-
-      if (audioBuf) {
-        var audioUrl = URL.createObjectURL(new Blob([audioBuf], { type: 'audio/ogg' }));
-        state.urls.push(audioUrl);
-        audioPlayer.src = audioUrl;
-        dlAudio.href = audioUrl;
-        dlAudio.download = 'sound.ogg';
-        audioOut.style.display = 'block';
-      } else {
-        audioOut.style.display = 'none';
-      }
-
+      state.outUrl = URL.createObjectURL(new Blob([best], { type: 'image/webp' }));
+      prevImg.src = state.outUrl;
+      dl.href = state.outUrl;
+      dl.download = 'sticker.webp';
+      meta.textContent = kb(best.length) + ' · 512×512 · ' + bestPreset.fps + ' إطار/ث · ' + dur.toFixed(1) + ' ث';
       setProgress(1);
       setStatus('');
       result.classList.add('on');
       result.scrollIntoView({ behavior: 'smooth', block: 'center' });
     } catch (err) {
-      setStatus((err && err.message) ? err.message : 'حصلت مشكلة. جرّب تاني.', true);
+      var msg = (err && err.message) || '';
+      if (msg === 'open') setStatus('المتصفح مش قادر يفتح الفيديو ده. جرّب MP4 من معرض التليفون.', true);
+      else setStatus(msg || 'حصلت مشكلة. جرّب تاني.', true);
     } finally {
+      state.busy = false;
       goBtn.disabled = false;
-      setTimeout(hideProgress, 900);
-      state.expectedFrames = 0;
+      setTimeout(hideProgress, 800);
+      if (video) { video.removeAttribute('src'); }
     }
   }
 
   goBtn.addEventListener('click', convert);
   again.addEventListener('click', function () {
-    resetOutput();
+    clearOutput();
     result.classList.remove('on');
-    setStatus('اختار مقطع تاني من نفس الفيديو، أو غيّر الملف.');
+    setStatus('ظبّط مقطع تاني من نفس الفيديو، أو غيّر الملف.');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   });
   syncLabels();
