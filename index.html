@@ -244,6 +244,12 @@
   ];
   var CDN_12 = [
     {
+      mod: 'https://esm.sh/@ffmpeg/ffmpeg@0.12.10',
+      noWorker: true,
+      core: 'https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.6/dist/esm/ffmpeg-core.js',
+      wasm: 'https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.6/dist/esm/ffmpeg-core.wasm'
+    },
+    {
       mod: 'https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.10/+esm',
       core: 'https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.6/dist/esm/ffmpeg-core.js',
       wasm: 'https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.6/dist/esm/ffmpeg-core.wasm',
@@ -338,7 +344,7 @@
     var watch = logWatcher();
     f.setLogger(function (m) { watch((m && m.message) || ''); });
     f.setProgress(function (p) { if (p && p.ratio) setProgress(p.ratio * 0.9); });
-    await withTimeout(f.load(), 120000, 'core11');
+    await withTimeout(f.load(), 45000, 'core11');
     return {
       writeFile: function (n, d) { return Promise.resolve(f.FS('writeFile', n, d)); },
       readFile: function (n) { return Promise.resolve(f.FS('readFile', n)); },
@@ -356,11 +362,12 @@
     var watch = logWatcher();
     f.on('log', function (e) { watch((e && e.message) || ''); });
     f.on('progress', function (e) { if (e && e.progress) setProgress(e.progress * 0.9); });
-    await withTimeout(f.load({
+    var opts = {
       coreURL: await toBlobURL(cfg.core, 'text/javascript'),
-      wasmURL: await toBlobURL(cfg.wasm, 'application/wasm'),
-      classWorkerURL: await toBlobURL(cfg.worker, 'text/javascript')
-    }), 120000, 'core12');
+      wasmURL: await toBlobURL(cfg.wasm, 'application/wasm')
+    };
+    if (!cfg.noWorker && cfg.worker) opts.classWorkerURL = await toBlobURL(cfg.worker, 'text/javascript');
+    await withTimeout(f.load(opts), 45000, 'core12');
     return f;
   }
 
