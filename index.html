@@ -209,8 +209,18 @@
   'use strict';
 
   var CDN = [
-    { lib: 'https://unpkg.com/@ffmpeg/ffmpeg@0.11.6/dist/ffmpeg.min.js', core: 'https://unpkg.com/@ffmpeg/core@0.11.0/dist/ffmpeg-core.js' },
-    { lib: 'https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.11.6/dist/ffmpeg.min.js', core: 'https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.11.0/dist/ffmpeg-core.js' }
+    {
+      mod: 'https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.10/+esm',
+      core: 'https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.6/dist/esm/ffmpeg-core.js',
+      wasm: 'https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.6/dist/esm/ffmpeg-core.wasm',
+      worker: 'https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.10/dist/esm/worker.js'
+    },
+    {
+      mod: 'https://esm.sh/@ffmpeg/ffmpeg@0.12.10',
+      core: 'https://unpkg.com/@ffmpeg/core@0.12.6/dist/esm/ffmpeg-core.js',
+      wasm: 'https://unpkg.com/@ffmpeg/core@0.12.6/dist/esm/ffmpeg-core.wasm',
+      worker: 'https://unpkg.com/@ffmpeg/ffmpeg@0.12.10/dist/esm/worker.js'
+    }
   ];
 
   var MAX_INPUT = 20 * 1024 * 1024;
@@ -256,24 +266,27 @@
     });
   }
 
+  async function toBlobURL(url, type) {
+    var res = await fetch(url);
+    if (!res.ok) throw new Error('cdn ' + res.status + ' ' + url);
+    var buf = await res.arrayBuffer();
+    return URL.createObjectURL(new Blob([buf], { type: type }));
+  }
+
   function ensureFFmpeg() {
     if (ffmpegPromise) return ffmpegPromise;
     ffmpegPromise = (async function () {
-      if (!window.FFmpeg) {
-        for (var i = 0; i < CDN.length && !window.FFmpeg; i++) {
-          try { await loadScript(CDN[i].lib); } catch (e) {}
-        }
-      }
-      if (!window.FFmpeg || !window.FFmpeg.createFFmpeg) {
-        throw new Error('مكتبة التحويل ما اتحملتش. اتأكد إن النت شغال وجرّب تاني.');
-      }
       var lastErr = null;
-      for (coreIndex = 0; coreIndex < CDN.length; coreIndex++) {
+      for (var i = 0; i < CDN.length; i++) {
         try {
-          var f = window.FFmpeg.createFFmpeg({ log: false, corePath: CDN[coreIndex].core });
+          var cfg = CDN[i];
+          var mod = await import(cfg.mod);
+          var FF = mod.FFmpeg || (mod.default && mod.default.FFmpeg);
+          if (!FF) throw new Error('no FFmpeg export');
+          var f = new FF();
           var seen = {};
-          f.setLogger(function (m) {
-            var line = (m && m.message) || '';
+          f.on('log', function (e) {
+            var line = (e && e.message) || '';
             var fr = line.match(/frame=\s*(\d+)/);
             if (fr && state.expectedFrames) {
               setProgress(parseInt(fr[1], 10) / state.expectedFrames);
@@ -282,16 +295,19 @@
               setStatus('المتصفح قفل من غير ذاكرة كفاية. جرّب مقطع أقصر أو فيديو أصغر.', true);
             }
           });
-          await f.load();
+          await f.load({
+            coreURL: await toBlobURL(cfg.core, 'text/javascript'),
+            wasmURL: await toBlobURL(cfg.wasm, 'application/wasm'),
+            classWorkerURL: await toBlobURL(cfg.worker, 'text/javascript')
+          });
           ffmpeg = f;
           return f;
         } catch (err) {
           lastErr = err;
-          ffmpegPromise = null;
         }
       }
       ffmpegPromise = null;
-      throw lastErr || new Error('المحوّل ما اتحملش.');
+      throw new Error('المحوّل ما اتحملش على الجهاز ده. اتأكد من النت وجرّب تاني.');
     })();
     return ffmpegPromise;
   }
@@ -339,7 +355,7 @@
         setStatus(d ? 'طول الفيديو ' + d.toFixed(1) + ' ثانية. حدد المقطع اللي عايزه.' : 'حدد المقطع اللي عايزه.');
       };
       v.onerror = function () {
-        setStatus('المتصفح مش قادر يقرا الفيديو ده. جرّب MP4.', true);
+        setStatus('مش قادر أقرا طول الفيديو هنا، بس التحويل شغال عادي — ظبّط البداية والمدة بإيدك.');
       };
       v.src = url;
     } else {
@@ -464,9 +480,9 @@
     return m ? m[1].toLowerCase() : fallback;
   }
 
-  function fsWrite(name, data) { ffmpeg.FS('writeFile', name, data); }
-  function fsRead(name) { return ffmpeg.FS('readFile', name); }
-  function fsDel(name) { try { ffmpeg.FS('unlink', name); } catch (e) {} }
+  function fsWrite(name, data) { return ffmpeg.writeFile(name, data); }
+  function fsRead(name) { return ffmpeg.readFile(name); }
+  function fsDel(name) { try { return ffmpeg.deleteFile(name); } catch (e) {} }
 
   async function convert() {
     if (!state.file) return;
@@ -487,7 +503,7 @@
       var ext = extOf(state.file.name, state.kind === 'image' ? 'jpg' : 'mp4');
       var inName = 'in.' + ext;
       setStatus('بقرا الملف...');
-      fsWrite(inName, new Uint8Array(await state.file.arrayBuffer()));
+      await fsWrite(inName, new Uint8Array(await state.file.arrayBuffer()));
 
       var best = null, bestPreset = null;
       for (var i = 0; i < LADDER.length; i++) {
@@ -505,9 +521,9 @@
             '-vcodec', 'libwebp', '-lossless', '0', '-compression_level', '6',
             '-q:v', String(p.q), '-loop', '0', '-an', '-vsync', '0', 'out.webp'];
         }
-        await ffmpeg.run.apply(ffmpeg, args);
-        var raw = fsRead('out.webp');
-        fsDel('out.webp');
+        await ffmpeg.exec(args);
+        var raw = await fsRead('out.webp');
+        await fsDel('out.webp');
         if (!raw || !raw.length) throw new Error('التحويل فشل. جرّب فيديو تاني (MP4).');
         var tagged = attachExif(raw);
         if (!best || tagged.length < best.length) { best = tagged; bestPreset = p; }
@@ -524,10 +540,10 @@
       if (state.kind === 'video') {
         try {
           setStatus('بستخرج الصوت...');
-          await ffmpeg.run('-y', '-ss', String(start), '-t', String(dur), '-i', inName,
-            '-vn', '-c:a', 'libopus', '-b:a', '64k', '-ac', '1', '-f', 'ogg', 'sound.ogg');
-          var a = fsRead('sound.ogg');
-          fsDel('sound.ogg');
+          await ffmpeg.exec(['-y', '-ss', String(start), '-t', String(dur), '-i', inName,
+            '-vn', '-c:a', 'libopus', '-b:a', '64k', '-ac', '1', '-f', 'ogg', 'sound.ogg']);
+          var a = await fsRead('sound.ogg');
+          await fsDel('sound.ogg');
           if (a && a.length) audioBuf = a;
         } catch (e) {
           audioBuf = null;
@@ -537,18 +553,18 @@
           setStatus('بستخرج الصوت...');
           var af = audioFile.files[0];
           var aExt = extOf(af.name, 'mp3');
-          fsWrite('aud.' + aExt, new Uint8Array(await af.arrayBuffer()));
-          await ffmpeg.run('-y', '-t', '10', '-i', 'aud.' + aExt,
-            '-vn', '-c:a', 'libopus', '-b:a', '64k', '-ac', '1', '-f', 'ogg', 'sound.ogg');
-          var a2 = fsRead('sound.ogg');
-          fsDel('sound.ogg');
-          fsDel('aud.' + aExt);
+          await fsWrite('aud.' + aExt, new Uint8Array(await af.arrayBuffer()));
+          await ffmpeg.exec(['-y', '-t', '10', '-i', 'aud.' + aExt,
+            '-vn', '-c:a', 'libopus', '-b:a', '64k', '-ac', '1', '-f', 'ogg', 'sound.ogg']);
+          var a2 = await fsRead('sound.ogg');
+          await fsDel('sound.ogg');
+          await fsDel('aud.' + aExt);
           if (a2 && a2.length) audioBuf = a2;
         } catch (e) {
           audioBuf = null;
         }
       }
-      fsDel(inName);
+      await fsDel(inName);
 
       var stickerBlob = new Blob([best], { type: 'image/webp' });
       var stickerUrl = URL.createObjectURL(stickerBlob);
