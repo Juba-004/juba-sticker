@@ -245,14 +245,14 @@
   var CDN_12 = [
     {
       mod: 'https://esm.sh/@ffmpeg/ffmpeg@0.12.10',
-      noWorker: true,
       core: 'https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.6/dist/esm/ffmpeg-core.js',
-      wasm: 'https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.6/dist/esm/ffmpeg-core.wasm'
+      wasm: 'https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.6/dist/esm/ffmpeg-core.wasm',
+      worker: 'https://esm.sh/@ffmpeg/ffmpeg@0.12.10/es2022/worker.js'
     },
     {
       mod: 'https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.10/+esm',
-      core: 'https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.6/dist/esm/ffmpeg-core.js',
-      wasm: 'https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.6/dist/esm/ffmpeg-core.wasm',
+      core: 'https://unpkg.com/@ffmpeg/core@0.12.6/dist/esm/ffmpeg-core.js',
+      wasm: 'https://unpkg.com/@ffmpeg/core@0.12.6/dist/esm/ffmpeg-core.wasm',
       worker: 'https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.10/dist/esm/worker.js'
     }
   ];
@@ -367,7 +367,7 @@
       wasmURL: await toBlobURL(cfg.wasm, 'application/wasm')
     };
     if (!cfg.noWorker && cfg.worker) opts.classWorkerURL = await toBlobURL(cfg.worker, 'text/javascript');
-    await withTimeout(f.load(opts), 45000, 'core12');
+    await withTimeout(f.load(opts), 150000, 'core12');
     return f;
   }
 
@@ -375,13 +375,13 @@
     if (enginePromise) return enginePromise;
     enginePromise = (async function () {
       var errors = [];
-      for (var i = 0; i < CDN_11.length; i++) {
-        try { engine = await tryEngine11(CDN_11[i]); return engine; }
-        catch (e) { errors.push('11:' + (e && e.message)); }
-      }
       for (var j = 0; j < CDN_12.length; j++) {
         try { engine = await tryEngine12(CDN_12[j]); return engine; }
         catch (e) { errors.push('12:' + (e && e.message)); }
+      }
+      for (var i = 0; i < CDN_11.length; i++) {
+        try { engine = await tryEngine11(CDN_11[i]); return engine; }
+        catch (e) { errors.push('11:' + (e && e.message)); }
       }
       enginePromise = null;
       throw new Error('المحوّل ما اتحملش على الجهاز ده. جرّب متصفح تاني أو نت أقوى.');
