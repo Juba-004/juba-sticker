@@ -262,17 +262,13 @@
 
   function probeDuration(el, cb) {
     var settled = false;
-    var give = function (d) { if (settled) return; settled = true; cb(d); };
-    el.onloadedmetadata = function () {
-      var d = el.duration;
-      if (isFinite(d) && d > 0) return give(d);
-      el.ondurationchange = function () {
-        if (isFinite(el.duration) && el.duration > 0) { el.ondurationchange = null; give(el.duration); }
-      };
-      try { el.currentTime = 1e7; } catch (e) { give(0); }
-      setTimeout(function () { give(isFinite(el.duration) && el.duration > 0 ? el.duration : 0); }, 2500);
+    var give = function (d) { if (settled) return; settled = true; el.ondurationchange = null; cb(d); };
+    if (isFinite(el.duration) && el.duration > 0) return give(el.duration);
+    el.ondurationchange = function () {
+      if (isFinite(el.duration) && el.duration > 0) give(el.duration);
     };
-    el.onerror = function () { give(-1); };
+    try { el.currentTime = 1e7; } catch (e) {}
+    setTimeout(function () { give(isFinite(el.duration) && el.duration > 0 ? el.duration : 0); }, 2500);
   }
 
   function pick(f) {
@@ -288,26 +284,31 @@
     goBtn.disabled = false;
     setStatus('بقرا الفيديو...');
 
-    var probe = document.createElement('video');
-    probe.preload = 'metadata';
-    probe.muted = true;
-    probe.playsInline = true;
-    probe.setAttribute('playsinline', '');
-    probeDuration(probe, function (d) {
-      if (d === -1) { setStatus('المتصفح مش قادر يفتح الفيديو ده. جرّب فيديو MP4 من معرض التليفون.', true); return; }
-      state.duration = d > 0 ? d : 0;
-      if (state.duration) {
-        startEl.max = String(Math.max(0, Math.round((state.duration - 1) * 10) / 10));
-        startEl.value = '0';
-        durEl.max = String(Math.max(1, Math.min(10, Math.round(state.duration * 10) / 10)));
-        durEl.value = String(Math.min(3, Math.max(1, Math.min(10, state.duration))));
-        syncLabels();
-        setStatus('طول الفيديو ' + state.duration.toFixed(1) + ' ثانية. ظبّط المقطع اللي عايزه.');
-      } else {
-        setStatus('ظبّط المقطع اللي عايزه.');
-      }
+    var token = state.videoUrl;
+    openVideo(token).then(function (v) {
+      probeDuration(v, function (d) {
+        cleanupVideo(v);
+        if (state.videoUrl !== token) return;
+        applyDuration(d > 0 ? d : (isFinite(v.duration) && v.duration > 0 ? v.duration : 0));
+      }, true);
+    }, function () {
+      if (state.videoUrl !== token) return;
+      setStatus('المتصفح مش قادر يفتح الفيديو ده. جرّب فيديو MP4 من معرض التليفون.', true);
     });
-    probe.src = state.videoUrl;
+  }
+
+  function applyDuration(d) {
+    state.duration = d > 0 ? d : 0;
+    if (state.duration) {
+      startEl.max = String(Math.max(0, Math.round((state.duration - 1) * 10) / 10));
+      startEl.value = '0';
+      durEl.max = String(Math.max(1, Math.min(10, Math.round(state.duration * 10) / 10)));
+      durEl.value = String(Math.min(3, Math.max(1, Math.min(10, state.duration))));
+      syncLabels();
+      setStatus('طول الفيديو ' + state.duration.toFixed(1) + ' ثانية. ظبّط المقطع اللي عايزه.');
+    } else {
+      setStatus('ظبّط المقطع اللي عايزه.');
+    }
   }
 
   drop.addEventListener('dragover', function (e) { e.preventDefault(); drop.classList.add('over'); });
