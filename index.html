@@ -202,8 +202,8 @@
       <div class="how">
         <h2>إزاي تحطه في واتساب</h2>
         <ol>
-          <li><b>كمبيوتر:</b> افتح واتساب ويب واسحب الملف جوه المحادثة، بيتبعت كاستيكر متحرك.</li>
-          <li><b>أندرويد:</b> نزّل الملف، وضيفه من تطبيق استيكرات زي Sticker Maker.</li>
+          <li>نزّل الملف على تليفونك من الزر اللي فوق.</li>
+          <li>افتح تطبيق استيكرات بيقبل ملفات WebP زي Sticker Maker، اختار «إضافة استيكر» من الملفات، واختار الملف اللي نزّلته.</li>
           <li>الاستيكر المتحرك لازم يكون 512×512 وأقل من 500 كيلو — الصفحة بتظبط ده لوحدها.</li>
         </ol>
         <p class="fine">الصوت مش داخل في ملف الاستيكر هنا؛ الملصقات الصوتية محتاجة بوت واتساب اللي في الريبو.</p>
@@ -260,6 +260,17 @@
     hideProgress();
   }
 
+  function probeDuration(el, cb) {
+    var settled = false;
+    var give = function (d) { if (settled) return; settled = true; el.ondurationchange = null; cb(d); };
+    if (isFinite(el.duration) && el.duration > 0) return give(el.duration);
+    el.ondurationchange = function () {
+      if (isFinite(el.duration) && el.duration > 0) give(el.duration);
+    };
+    try { el.currentTime = 1e7; } catch (e) {}
+    setTimeout(function () { give(isFinite(el.duration) && el.duration > 0 ? el.duration : 0); }, 2500);
+  }
+
   function pick(f) {
     if (!f) return;
     clearOutput();
@@ -271,26 +282,33 @@
     fileBox.style.display = 'flex';
     trim.style.display = 'flex';
     goBtn.disabled = false;
+    setStatus('بقرا الفيديو...');
 
-    var probe = document.createElement('video');
-    probe.preload = 'metadata';
-    probe.muted = true;
-    probe.onloadedmetadata = function () {
-      var d = isFinite(probe.duration) && probe.duration > 0 ? probe.duration : 0;
-      state.duration = d;
-      if (d) {
-        startEl.max = String(Math.max(0, Math.round((d - 1) * 10) / 10));
-        startEl.value = '0';
-        durEl.max = String(Math.max(1, Math.min(10, Math.round(d * 10) / 10)));
-        durEl.value = String(Math.min(3, Math.max(1, Math.min(10, d))));
-        syncLabels();
-        setStatus('طول الفيديو ' + d.toFixed(1) + ' ثانية. ظبّط المقطع اللي عايزه.');
-      } else {
-        setStatus('ظبّط المقطع اللي عايزه.');
-      }
-    };
-    probe.onerror = function () { setStatus('مش قادر أفتح الفيديو ده. جرّب MP4 من معرض التليفون.'); };
-    probe.src = state.videoUrl;
+    var token = state.videoUrl;
+    openVideo(token).then(function (v) {
+      probeDuration(v, function (d) {
+        cleanupVideo(v);
+        if (state.videoUrl !== token) return;
+        applyDuration(d > 0 ? d : (isFinite(v.duration) && v.duration > 0 ? v.duration : 0));
+      }, true);
+    }, function () {
+      if (state.videoUrl !== token) return;
+      setStatus('ظبّط المقطع اللي عايزه، وبعدين دوس اعمل الاستيكر.');
+    });
+  }
+
+  function applyDuration(d) {
+    state.duration = d > 0 ? d : 0;
+    if (state.duration) {
+      startEl.max = String(Math.max(0, Math.round((state.duration - 1) * 10) / 10));
+      startEl.value = '0';
+      durEl.max = String(Math.max(1, Math.min(10, Math.round(state.duration * 10) / 10)));
+      durEl.value = String(Math.min(3, Math.max(1, Math.min(10, state.duration))));
+      syncLabels();
+      setStatus('طول الفيديو ' + state.duration.toFixed(1) + ' ثانية. ظبّط المقطع اللي عايزه.');
+    } else {
+      setStatus('ظبّط المقطع اللي عايزه.');
+    }
   }
 
   drop.addEventListener('dragover', function (e) { e.preventDefault(); drop.classList.add('over'); });
@@ -404,7 +422,7 @@
 
   /* ---------- capture ---------- */
 
-  function seek(video, t) {
+  function seekTo(video, t) {
     return new Promise(function (resolve) {
       var done = false;
       var finish = function () {
@@ -415,7 +433,7 @@
       };
       video.addEventListener('seeked', finish);
       try { video.currentTime = t; } catch (e) { finish(); }
-      setTimeout(finish, 4000);
+      setTimeout(finish, 2500);
     });
   }
 
@@ -426,31 +444,135 @@
     });
   }
 
-  async function captureFrames(video, startAt, seconds, fps, quality) {
+  function cleanupVideo(v) {
+    if (!v) return;
+    try { v.pause(); } catch (e) {}
+    try { v.removeAttribute('src'); v.load(); } catch (e) {}
+    if (v.parentNode) v.parentNode.removeChild(v);
+  }
+
+  // The video element lives in the page while we read from it: detached media
+  // elements often never decode on phones, which gives blank frames.
+  function openVideo(src) {
+    return new Promise(function (resolve, reject) {
+      var v = document.createElement('video');
+      v.muted = true;
+      v.playsInline = true;
+      v.setAttribute('playsinline', '');
+      v.setAttribute('webkit-playsinline', '');
+      v.preload = 'auto';
+      v.style.cssText = 'position:fixed;left:-10px;top:0;width:2px;height:2px;opacity:.01;pointer-events:none';
+      document.body.appendChild(v);
+      var settled = false;
+      var ok = function () { if (settled) return; settled = true; resolve(v); };
+      var bad = function () { if (settled) return; settled = true; cleanupVideo(v); reject(new Error('open')); };
+      v.onloadeddata = ok;
+      v.oncanplay = ok;
+      v.onerror = bad;
+      setTimeout(function () {
+        if (settled) return;
+        if (v.videoWidth) ok(); else bad();
+      }, 12000);
+      v.src = src;
+      try { v.load(); } catch (e) {}
+    });
+  }
+
+  async function captureFrames(video, startAt, seconds, fps, quality, onFrame) {
     var canvas = document.createElement('canvas');
     canvas.width = SIZE; canvas.height = SIZE;
-    var ctx = canvas.getContext('2d');
+    var ctx = canvas.getContext('2d', { willReadFrequently: true });
     var vw = video.videoWidth || SIZE, vh = video.videoHeight || SIZE;
     var scale = Math.min(SIZE / vw, SIZE / vh);
     var dw = Math.round(vw * scale), dh = Math.round(vh * scale);
     var dx = Math.round((SIZE - dw) / 2), dy = Math.round((SIZE - dh) / 2);
 
     var total = Math.max(2, Math.round(seconds * fps));
+    var step = 1 / fps;
     var frames = [];
-    for (var i = 0; i < total; i++) {
-      await seek(video, Math.min(startAt + i / fps, Math.max(0, (video.duration || seconds) - 0.02)));
+    var encoders = [];
+    var checked = false;
+
+    var count = function () { var n = 0; for (var i = 0; i < frames.length; i++) if (frames[i]) n++; return n; };
+
+    function take(i) {
       ctx.clearRect(0, 0, SIZE, SIZE);
       ctx.drawImage(video, dx, dy, dw, dh);
-      var blob = await canvasToWebp(canvas, quality);
-      if (!blob) throw new Error('nosupport');
-      if (blob.type !== 'image/webp') throw new Error('nosupport');
-      var bytes = new Uint8Array(await blob.arrayBuffer());
-      var img = imageChunkOf(bytes);
-      if (!img) throw new Error('badframe');
-      frames.push({ img: img.bytes });
-      setProgress(0.1 + 0.8 * ((i + 1) / total));
+      if (!checked) {
+        checked = true;
+        var d = ctx.getImageData(0, 0, SIZE, SIZE).data;
+        var solid = 0;
+        for (var k = 3; k < d.length; k += 4) { if (d[k] > 8) { solid++; if (solid > 500) break; } }
+        if (solid <= 500) throw new Error('blank');
+      }
+      var p = canvasToWebp(canvas, quality).then(function (blob) {
+        if (!blob) throw new Error('nosupport');
+        if (blob.type !== 'image/webp') throw new Error('nosupport');
+        return blob.arrayBuffer();
+      }).then(function (ab) {
+        var img = imageChunkOf(new Uint8Array(ab));
+        if (!img) throw new Error('badframe');
+        frames[i] = { img: img.bytes };
+        if (onFrame) onFrame(count(), total);
+      });
+      encoders.push(p);
     }
-    return frames;
+
+    await seekTo(video, startAt);
+    try { await video.play(); } catch (e) {}
+
+    var t0 = performance.now();
+    var budget = Math.max(5000, seconds * 1500 + 5000);
+    await new Promise(function (resolve, reject) {
+      var finished = false;
+      var raf = 0;
+      var stop = function (err) {
+        if (finished) return;
+        finished = true;
+        if (raf) cancelAnimationFrame(raf);
+        if (err) reject(err); else resolve();
+      };
+      var tick = function () {
+        if (finished) return;
+        var n = count();
+        if (n < total && video.currentTime >= startAt + n * step - 0.0005) {
+          try { take(n); } catch (e) { stop(e); return; }
+          n++;
+        }
+        if (n >= total) { stop(); return; }
+        if (video.ended || performance.now() - t0 > budget) { stop(); return; }
+        raf = requestAnimationFrame(tick);
+      };
+      raf = requestAnimationFrame(tick);
+      setTimeout(function () { stop(); }, budget + 1500);
+    });
+
+    try { video.pause(); } catch (e) {}
+    await Promise.all(encoders);
+
+    var guard = 0;
+    while (count() < total && guard < total + 8) {
+      guard++;
+      var idx = count();
+      var end = isFinite(video.duration) && video.duration > 0 ? video.duration : startAt + seconds;
+      await seekTo(video, Math.min(startAt + idx * step, Math.max(0, end - 0.02)));
+      take(idx);
+      await encoders[encoders.length - 1];
+    }
+
+    var out = [];
+    for (var j = 0; j < frames.length; j++) if (frames[j]) out.push(frames[j]);
+    if (out.length < 2) throw new Error('blank');
+    return out;
+  }
+
+  function buildFrom(frames, fps, seconds) {
+    var srcFps = frames.length / Math.max(0.2, seconds);
+    var k = Math.max(1, Math.round(srcFps / fps));
+    var picked = [];
+    for (var i = 0; i < frames.length; i += k) picked.push(frames[i]);
+    if (picked.length < 2) picked = frames.slice(0, Math.min(2, frames.length));
+    return buildWebp(picked, Math.round(1000 / fps));
   }
 
   async function convert() {
@@ -461,45 +583,39 @@
     var video = null;
     try {
       setStatus('بفتح الفيديو...');
-      setProgress(0.04);
+      setProgress(0.05);
 
-      video = document.createElement('video');
-      video.src = state.videoUrl;
-      video.muted = true;
-      video.playsInline = true;
-      video.preload = 'auto';
-      await new Promise(function (res, rej) {
-        video.onloadeddata = function () { res(); };
-        video.onerror = function () { rej(new Error('open')); };
-        setTimeout(function () { res(); }, 8000);
-      });
+      video = await openVideo(state.videoUrl);
       if (!video.videoWidth) throw new Error('open');
 
       var start = parseFloat(startEl.value) || 0;
       var dur = parseFloat(durEl.value) || 3;
-      if (state.duration && start + dur > state.duration) dur = Math.max(1, state.duration - start);
-
-      var best = null, bestPreset = null, lastErr = null;
-      for (var i = 0; i < LADDER.length; i++) {
-        var p = LADDER[i];
-        setStatus('بجمّع الفريمات... (' + p.fps + ' إطار/ث)');
-        setProgress(0.08);
-        try {
-          var frames = await captureFrames(video, start, dur, p.fps, p.q);
-          var delay = Math.round(1000 / p.fps);
-          var webp = buildWebp(frames, delay);
-          if (!best || webp.length < best.length) { best = webp; bestPreset = p; }
-          if (webp.length <= TARGET) break;
-        } catch (e) {
-          lastErr = e;
-          if (e && e.message === 'nosupport') break;
-        }
+      var real = isFinite(video.duration) && video.duration > 0 ? video.duration : (state.duration || 0);
+      if (real) {
+        if (start >= real) start = Math.max(0, real - dur);
+        if (start + dur > real) dur = Math.max(1, real - start);
       }
-      if (!best) {
-        if (lastErr && lastErr.message === 'nosupport') {
-          throw new Error('المتصفح ده مش بيدعم إنشاء صور WebP. جرّب Chrome على أندرويد أو كمبيوتر.');
-        }
-        throw new Error('مقدرتش أقرا الفيديو. جرّب MP4.');
+
+      setStatus('بجمع الفريمات...');
+      var frames = await captureFrames(video, start, dur, 12, 0.82, function (n, total) {
+        setStatus('بجمع الفريمات... ' + n + ' من ' + total);
+        setProgress(0.1 + 0.7 * (n / total));
+      });
+
+      setStatus('بجهز الملف...');
+      setProgress(0.85);
+      var fpsList = [12, 10, 8, 6, 4];
+      var best = null, bestFps = 12;
+      for (var i = 0; i < fpsList.length; i++) {
+        var w = buildFrom(frames, fpsList[i], dur);
+        if (!best || w.length < best.length) { best = w; bestFps = fpsList[i]; }
+        if (w.length <= TARGET) { best = w; bestFps = fpsList[i]; break; }
+      }
+      if (best.length > HARD_MAX) {
+        setStatus('بحاول بجودة أقل...');
+        var frames2 = await captureFrames(video, start, dur, 8, 0.6, null);
+        var w2 = buildWebp(frames2, 125);
+        if (w2.length < best.length) { best = w2; bestFps = 8; }
       }
       if (best.length > HARD_MAX) {
         throw new Error('الاستيكر طلع ' + kb(best.length) + ' أكبر من حد واتساب (900 كيلو). قلّل المدة.');
@@ -509,20 +625,22 @@
       prevImg.src = state.outUrl;
       dl.href = state.outUrl;
       dl.download = 'sticker.webp';
-      meta.textContent = kb(best.length) + ' · 512×512 · ' + bestPreset.fps + ' إطار/ث · ' + dur.toFixed(1) + ' ث';
+      meta.textContent = kb(best.length) + ' · 512×512 · ' + bestFps + ' إطار/ث · ' + dur.toFixed(1) + ' ث';
       setProgress(1);
       setStatus('');
       result.classList.add('on');
       result.scrollIntoView({ behavior: 'smooth', block: 'center' });
     } catch (err) {
       var msg = (err && err.message) || '';
-      if (msg === 'open') setStatus('المتصفح مش قادر يفتح الفيديو ده. جرّب MP4 من معرض التليفون.', true);
+      if (msg === 'open') setStatus('المتصفح مش قادر يفتح الفيديو ده. جرّب فيديو MP4 من معرض التليفون.', true);
+      else if (msg === 'blank') setStatus('الفريمات طلعت فاضية. جرّب فيديو تاني، أو افتح الصفحة في Chrome وحدّثه.', true);
+      else if (msg === 'badframe') setStatus('حصلت مشكلة وأنا بقرا الفريمات. جرّب تاني أو جرّب فيديو أقصر.', true);
       else setStatus(msg || 'حصلت مشكلة. جرّب تاني.', true);
     } finally {
       state.busy = false;
       goBtn.disabled = false;
       setTimeout(hideProgress, 800);
-      if (video) { video.removeAttribute('src'); }
+      cleanupVideo(video);
     }
   }
 
